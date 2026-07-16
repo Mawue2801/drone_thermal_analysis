@@ -34,7 +34,7 @@ Designers often choose filament and infill for strength or weight alone. This st
 |------|--------|
 | Frame | X-configuration quadcopter plate (`DroneFrame_M.step`) |
 | Physics | Steady-state heat conduction (`createpde("thermal","steadystate")`) |
-| Mesh | Tetrahedral FE mesh, maximum element size \(H_{\max} = 2\,\mathrm{mm}\) |
+| Mesh | Tetrahedral FE mesh, maximum element size *H*<sub>max</sub> = 2 mm |
 | Toolchain | MATLAB R2026a · Partial Differential Equation Toolbox |
 
 Motor-mount faces (**F1–F4**) were identified from the imported STEP geometry and used as Dirichlet boundaries:
@@ -49,22 +49,22 @@ Motor-mount faces (**F1–F4**) were identified from the imported STEP geometry 
 
 | Region | Condition | Values |
 |--------|-----------|--------|
-| Motor mounts (F1–F4) | Fixed temperature (Dirichlet) | \(T = 50\,^\circ\mathrm{C}\) |
-| All other exterior faces | Forced convection (Robin) | \(h = 50\,\mathrm{W/(m^2\cdot K)}\), \(T_\infty = 25\,^\circ\mathrm{C}\) |
+| Motor mounts (F1–F4) | Fixed temperature (Dirichlet) | *T* = 50 °C |
+| All other exterior faces | Forced convection (Robin) | *h* = 50 W/(m²·K), *T*<sub>∞</sub> = 25 °C |
 
 The convection coefficient represents enhanced cooling from propeller wash during hover/flight.
 
 ### Material model (orthotropic FDM)
 
-Effective through-thickness conductivities \(k_z\) are taken from Tychanicz-Kwiecień, Grosicki, and Markowicz (*Materials*, 2025) for PLA, PETG, and ABS at ~50 °C, spanning honeycomb and grid infills at 40 / 60 / 80% and solid 100% prints. Because FDM conducts heat more readily in the print plane than across layers, in-plane components are scaled as:
+Effective through-thickness conductivities *k*<sub>z</sub> are taken from Tychanicz-Kwiecień, Grosicki, and Markowicz (*Materials*, 2025) for PLA, PETG, and ABS at ~50 °C, spanning honeycomb and grid infills at 40 / 60 / 80% and solid 100% prints. Because FDM conducts heat more readily in the print plane than across layers, in-plane components are scaled as:
 
-\[
-k_x = k_y = 1.3\,k_z
-\]
+$$
+k_x = k_y = 1.3\, k_z
+$$
 
-and passed to the solver as an orthotropic conductivity vector \([k_x,\,k_y,\,k_z]^\top\).
+and passed to the solver as an orthotropic conductivity vector $[k_x,\ k_y,\ k_z]^\top$.
 
-Default case in `main.m`: **PETG · honeycomb · 80%** → \(k_x = k_y = 0.240\), \(k_z = 0.185\,\mathrm{W/(m\cdot K)}\).
+Default case in `main.m`: **PETG · honeycomb · 80%** → *k*<sub>x</sub> = *k*<sub>y</sub> = 0.240 W/(m·K), *k*<sub>z</sub> = 0.185 W/(m·K).
 
 ---
 
@@ -94,7 +94,7 @@ Performance is summarized by **thermal dissipation distance**: the distance from
 **Observed trends**
 
 1. **Lower infill density** shortens the dissipation distance — less solid polymer means less conductive path into the arm.  
-2. **ABS** configurations dominate the optimal zone, consistent with its lower base \(k_z\) relative to PLA and PETG.  
+2. **ABS** configurations dominate the optimal zone, consistent with its lower base *k*<sub>z</sub> relative to PLA and PETG.  
 3. **Solid 100%** prints (highest conductivity) retain heat farthest from the mounts.  
 4. Grid and honeycomb at the same density are close; pattern matters less than density and polymer choice in this metric.
 
@@ -147,17 +147,17 @@ To reproduce the comparative chart (Figure 3), sweep the three selectors over th
 
 ## Governing Problem (brief)
 
-Inside the frame domain \(\Omega\):
+Inside the frame domain $\Omega$:
 
-\[
-\nabla \cdot \bigl(\mathbf{k}\,\nabla T\bigr) = 0
-\]
+$$
+\nabla \cdot (\mathbf{k}\, \nabla T) = 0
+$$
 
-with orthotropic \(\mathbf{k} = \mathrm{diag}(k_x,k_y,k_z)\), \(T = T_{\mathrm{motor}}\) on mount faces, and
+with orthotropic $\mathbf{k} = \mathrm{diag}(k_x, k_y, k_z)$, $T = T_{\mathrm{motor}}$ on mount faces, and
 
-\[
--\mathbf{n}\cdot(\mathbf{k}\,\nabla T) = h\bigl(T - T_\infty\bigr)
-\]
+$$
+-\mathbf{n}\cdot(\mathbf{k}\, \nabla T) = h\,(T - T_\infty)
+$$
 
 on the remaining exterior surfaces.
 
@@ -166,9 +166,9 @@ on the remaining exterior surfaces.
 ## Limitations
 
 - Steady-state only; transient climb-outs or duty cycles are not modeled.  
-- Homogenized orthotropic \(k\) replaces explicit lattice geometry of the infill.  
+- Homogenized orthotropic *k* replaces explicit lattice geometry of the infill.  
 - Motor heat is idealized as a fixed mount temperature rather than a power-loss flux.  
-- Convection uses a uniform \(h\); real prop wash is spatially nonuniform.
+- Convection uses a uniform *h*; real prop wash is spatially nonuniform.
 
 ---
 
